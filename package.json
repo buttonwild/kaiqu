@@ -1,0 +1,27 @@
+{
+  "name": "kaiqu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "开渠 KaiQu：一个二维码，让每个人开启自己的微信 ClawBot 并接入你的 AI 服务；多用户独立通道、实时鉴权、智能体路由与审计后台",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --watch --disable-warning=ExperimentalWarning src/server.js",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "build:mac": "node scripts/build-release.mjs --target mac",
+    "build:win": "node scripts/build-release.mjs --target win",
+    "build:release": "node scripts/build-release.mjs --target all"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "resedit": "^3.1.1"
+  }
+}

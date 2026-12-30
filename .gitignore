@@ -1,0 +1,10 @@
+node_modules/
+data/
+dist/
+.release-cache/
+.master.key
+.env
+.env.production
+.env.enterprise
+*.log
+.DS_Store

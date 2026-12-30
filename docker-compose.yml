@@ -1,0 +1,26 @@
+# 生产部署：docker compose up -d --build
+# 1) cp deploy/production.env.example .env.production 并填入 PUBLIC_URL、ADMIN_PASSWORD、SECRET_KEY 等
+# 2) 修改 PUBLIC_URL 为对外 https 域名（反向代理终止 TLS）
+services:
+  kaiqu:
+    build: .
+    image: kaiqu:latest
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      DATA_DIR: /data
+      HOST: 0.0.0.0
+      PORT: "18320"
+    ports:
+      - "127.0.0.1:18320:18320"
+    volumes:
+      - kaiqu-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:18320/healthz').then(r=>r.json()).then(d=>process.exit(d&&d.ok&&d.app==='kaiqu'?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  kaiqu-data:

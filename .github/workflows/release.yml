@@ -1,0 +1,73 @@
+name: Build Mac & Windows Releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [macos-14, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '25'
+      - run: npm ci
+      - run: npm test
+
+  build:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - os: macos-14
+            target: macos-arm64
+          - os: macos-14
+            target: macos-x64
+          - os: windows-latest
+            target: windows-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '25'
+      - run: npm ci
+      - run: node scripts/build-release.mjs --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kaiqu-${{ matrix.target }}
+          path: dist/release/*.zip
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.zip
+          generate_release_notes: true
+          body: |
+            ## 开渠 KaiQu 独立免 Node 发行版
+
+            无需安装 Node.js、无需命令行、无需 `.env` 配置文件、无需公网服务器，解压双击即用：
+
+            - **macOS (Apple Silicon M1/M2/M3/M4)**：下载 `kaiqu-*-macos-arm64.zip` → 解压双击「开渠 KaiQu.app」
+            - **macOS (Intel)**：下载 `kaiqu-*-macos-x64.zip` → 解压双击「开渠 KaiQu.app」
+            - **Windows (64 位)**：下载 `kaiqu-*-windows-x64.zip` → 完整解压后双击 `kaiqu.exe`
+
+            > 首次打开在浏览器设置管理密码 → 在「业务智能体」一键接入本机 Claude Code / Codex 并选默认项目 → 在「扫码接入」一键生成微信官方 ClawBot 二维码即可直连使用。

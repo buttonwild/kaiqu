@@ -1,0 +1,15 @@
+node_modules
+data
+data-*
+dist
+.release-cache
+.env
+.env.*
+!.env.example
+deploy/production.env
+test
+docs
+*.log
+.git
+.gitignore
+.DS_Store
